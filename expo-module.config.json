@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android", "web"],
+  "apple": {
+    "modules": ["ExpoDeviceUniqueIdModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.deviceuniqueid.ExpoDeviceUniqueIdModule"]
+  }
+}
