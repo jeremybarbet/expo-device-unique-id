@@ -1,50 +1,51 @@
 package expo.modules.deviceuniqueid
 
+import android.content.Context
+import android.provider.Settings
+import android.content.SharedPreferences
+
+import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import java.net.URL
+
+import java.util.UUID
+import androidx.core.content.edit
 
 class ExpoDeviceUniqueIdModule : Module() {
-  // Each module class must implement the definition function. The definition consists of components
-  // that describes the module's functionality and behavior.
-  // See https://docs.expo.dev/modules/module-api for more details about available components.
+  private val context get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+
   override fun definition() = ModuleDefinition {
-    // Sets the name of the module that JavaScript code will use to refer to the module. Takes a string as an argument.
-    // Can be inferred from module's class name, but it's recommended to set it explicitly for clarity.
-    // The module will be accessible from `requireNativeModule('ExpoDeviceUniqueId')` in JavaScript.
     Name("ExpoDeviceUniqueId")
 
-    // Defines constant property on the module.
-    Constant("PI") {
-      Math.PI
+    Function("getDuid") {
+      getDuid()
     }
+  }
 
-    // Defines event names that the module can send to JavaScript.
-    Events("onChange")
+  private fun getDuid(): String {
+    // Try preferred method first
+    try {
+      val androidId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
 
-    // Defines a JavaScript synchronous function that runs the native code on the JavaScript thread.
-    Function("hello") {
-      "Hello world! 👋"
-    }
-
-    // Defines a JavaScript function that always returns a Promise and whose native code
-    // is by default dispatched on the different thread than the JavaScript runtime runs on.
-    AsyncFunction("setValueAsync") { value: String ->
-      // Send an event to JavaScript.
-      sendEvent("onChange", mapOf(
-        "value" to value
-      ))
-    }
-
-    // Enables the module to be used as a native view. Definition components that are accepted as part of
-    // the view definition: Prop, Events.
-    View(ExpoDeviceUniqueIdView::class) {
-      // Defines a setter for the `url` prop.
-      Prop("url") { view: ExpoDeviceUniqueIdView, url: URL ->
-        view.webView.loadUrl(url.toString())
+      // We ignore empty or the default emulator ID
+      if (!androidId.isNullOrEmpty() && androidId != "9774d56d682e549c") {
+        return androidId
       }
-      // Defines an event that the view can send to JavaScript.
-      Events("onLoad")
+    } catch (e: Exception) {}
+
+    // Fallback for generated UUID
+    val sharedPreferences: SharedPreferences = context.getSharedPreferences("ExpoDeviceUniqueId", Context.MODE_PRIVATE)
+    val key = "expo_device_unique_id"
+    val storedId = sharedPreferences.getString(key, null)
+
+    if (!storedId.isNullOrEmpty()) {
+      return storedId
     }
+
+    val duid = UUID.randomUUID().toString()
+
+    sharedPreferences.edit { putString(key, duid) }
+
+    return duid
   }
 }

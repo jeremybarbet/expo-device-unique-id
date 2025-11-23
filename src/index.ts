@@ -1,5 +1,9 @@
-// Reexport the native module. On web, it will be resolved to ExpoDeviceUniqueIdModule.web.ts
-// and on native platforms to ExpoDeviceUniqueIdModule.ts
-export { default } from './ExpoDeviceUniqueIdModule';
-export { default as ExpoDeviceUniqueIdView } from './ExpoDeviceUniqueIdView';
-export * from  './ExpoDeviceUniqueId.types';
+import { NativeModule, requireNativeModule } from 'expo';
+
+declare class ExpoDeviceUniqueIdModule extends NativeModule {
+  getDuid(): string;
+}
+
+const ExpoDeviceUniqueId = requireNativeModule<ExpoDeviceUniqueIdModule>('ExpoDeviceUniqueId');
+
+export const getDuid = ExpoDeviceUniqueId.getDuid;

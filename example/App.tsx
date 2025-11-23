@@ -1,37 +1,13 @@
-import { useEvent } from 'expo';
-import ExpoDeviceUniqueId, { ExpoDeviceUniqueIdView } from 'expo-device-unique-id';
-import { Button, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { getDuid } from 'expo-device-unique-id';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 export default function App() {
-  const onChangePayload = useEvent(ExpoDeviceUniqueId, 'onChange');
-
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.container}>
-        <Text style={styles.header}>Module API Example</Text>
-        <Group name="Constants">
-          <Text>{ExpoDeviceUniqueId.PI}</Text>
-        </Group>
-        <Group name="Functions">
-          <Text>{ExpoDeviceUniqueId.hello()}</Text>
-        </Group>
-        <Group name="Async functions">
-          <Button
-            title="Set value"
-            onPress={async () => {
-              await ExpoDeviceUniqueId.setValueAsync('Hello from JS!');
-            }}
-          />
-        </Group>
-        <Group name="Events">
-          <Text>{onChangePayload?.value}</Text>
-        </Group>
-        <Group name="Views">
-          <ExpoDeviceUniqueIdView
-            url="https://www.example.com"
-            onLoad={({ nativeEvent: { url } }) => console.log(`Loaded: ${url}`)}
-            style={styles.view}
-          />
+        <Text style={styles.header}>expo-device-unique-id</Text>
+        <Group name="getDuid">
+          <Text>{getDuid()}</Text>
         </Group>
       </ScrollView>
     </SafeAreaView>
