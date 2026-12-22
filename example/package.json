@@ -23,5 +23,8 @@
     "autolinking": {
       "nativeModulesDir": ".."
     }
+  },
+  "resolutions": {
+    "postcss@npm:~8.4.32": "8.5.18"
   }
 }
